@@ -12,15 +12,15 @@ function escapeHtml(value) {
     .replaceAll("'", "&#39;");
 }
 
-function createTransporter() {
+function createTransporter(smtpUser, smtpPass) {
   if (process.env.SMTP_HOST) {
     return nodemailer.createTransport({
-      host: process.env.SMTP_HOST,
+      host: process.env.SMTP_HOST.trim(),
       port: Number(process.env.SMTP_PORT || 587),
       secure: process.env.SMTP_SECURE === "true",
       auth: {
-        user: process.env.SMTP_USER,
-        pass: process.env.SMTP_PASS,
+        user: smtpUser,
+        pass: smtpPass,
       },
     });
   }
@@ -28,10 +28,23 @@ function createTransporter() {
   return nodemailer.createTransport({
     service: "gmail",
     auth: {
-      user: process.env.SMTP_USER,
-      pass: process.env.SMTP_PASS,
+      user: smtpUser,
+      pass: smtpPass,
     },
   });
+}
+
+function getSendErrorMessage(error) {
+  const code = error?.code;
+  const responseCode = error?.responseCode;
+
+  if (code === "EAUTH" || responseCode === 535) {
+    return "Email authentication failed. Verify SMTP_USER and use a Gmail App Password for SMTP_PASS.";
+  }
+  if (code === "ETIMEDOUT" || code === "ECONNREFUSED" || code === "ESOCKET") {
+    return "Could not connect to the email server. Please try again later.";
+  }
+  return "Failed to send message. Please try again later.";
 }
 
 export default async function handler(req, res) {
@@ -40,7 +53,13 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: "Method not allowed." });
   }
 
-  const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
+  let body = {};
+  try {
+    body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
+  } catch {
+    return res.status(400).json({ error: "Invalid JSON payload." });
+  }
+
   const name = typeof body.name === "string" ? body.name.trim() : "";
   const email = typeof body.email === "string" ? body.email.trim() : "";
   const subject = typeof body.subject === "string" ? body.subject.trim() : "";
@@ -56,16 +75,19 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: "Message cannot be empty." });
   }
 
-  if (!process.env.SMTP_USER || !process.env.SMTP_PASS) {
+  const smtpUser = process.env.SMTP_USER?.trim();
+  const smtpPass = process.env.SMTP_PASS?.trim();
+
+  if (!smtpUser || !smtpPass) {
     return res.status(500).json({ error: "Email service is not configured on the server." });
   }
 
   const senderName = name || "Anonymous";
 
   try {
-    const transporter = createTransporter();
+    const transporter = createTransporter(smtpUser, smtpPass);
     await transporter.sendMail({
-      from: `"Portfolio Contact" <${process.env.SMTP_USER}>`,
+      from: `"Portfolio Contact" <${smtpUser}>`,
       to: RECIPIENT_EMAIL,
       replyTo: email,
       subject: `[Portfolio] ${subject}`,
@@ -92,7 +114,11 @@ export default async function handler(req, res) {
 
     return res.status(200).json({ success: true, message: "Message sent successfully." });
   } catch (error) {
-    console.error("Failed to send contact email:", error);
-    return res.status(500).json({ error: "Failed to send message. Please try again later." });
+    console.error("Failed to send contact email:", {
+      code: error?.code,
+      responseCode: error?.responseCode,
+      message: error?.message,
+    });
+    return res.status(500).json({ error: getSendErrorMessage(error) });
   }
 }
