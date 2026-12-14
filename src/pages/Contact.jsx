@@ -44,7 +44,7 @@ const socialLinks = [
   {
     icon: Instagram,
     label: "Instagram",
-    href: "https://www.instagram.com/_aadithya_vettrivel?igsh=eDI3anBxdjloMThw",
+    href: "https://www.instagram.com/aadithya_vettrivel/",
   },
 ];
 
