@@ -14,7 +14,7 @@ const socialLinks = [
   { icon: Github, href: "https://github.com/Aathi-24/", label: "GitHub" },
   { icon: Linkedin, href: "https://www.linkedin.com/in/aadithya-vettrivel", label: "LinkedIn" },
   { icon: Facebook, href: "https://www.facebook.com/share/1CeWGJo8Ma/", label: "Facebook" },
-  { icon: Instagram, href: "https://www.instagram.com/_aadithya_vettrivel?igsh=eDI3anBxdjloMThw", label: "Instagram" },
+  { icon: Instagram, href: "https://www.instagram.com/aadithya_vettrivel/", label: "Instagram" },
 ];
 
 const Footer = () => {
