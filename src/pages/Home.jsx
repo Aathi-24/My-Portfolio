@@ -76,7 +76,7 @@ const Home = () => {
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
                 className="px-8 py-4 glass font-display font-semibold rounded-xl flex items-center gap-2 text-foreground hover:border-primary/50 transition-all duration-300"
-                href="https://drive.google.com/file/d/1DXEkw_lIATP97uZARoKM7o77SGRK75Hf/view?usp=drive_link"
+                href="https://drive.google.com/file/d/1-frxlG5as8RB0ocy6tozW7Ho6Tk40Icp/view?usp=drive_link"
               >
                 <Download className="w-5 h-5" />
                 Download Resume

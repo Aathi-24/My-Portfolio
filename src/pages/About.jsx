@@ -105,7 +105,7 @@ const About = () => {
               >
                 <a
                   className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-primary to-neon-purple text-primary-foreground font-display font-semibold rounded-xl"
-                  href="https://drive.google.com/file/d/1DXEkw_lIATP97uZARoKM7o77SGRK75Hf/view?usp=drive_link"
+                  href="https://drive.google.com/file/d/1-frxlG5as8RB0ocy6tozW7Ho6Tk40Icp/view?usp=drive_link"
                 >
                   Download Resume
                 </a>
